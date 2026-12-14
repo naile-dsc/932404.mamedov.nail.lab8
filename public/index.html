@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер чтения книг — ЛР №8</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">RT</span>
+                <div>
+                    <h1>Трекер чтения книг</h1>
+                    <p class="brand-sub">HTML5 · CSS3 · ES6+ · Express · SQLite</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="open-create-btn" class="btn-primary">+ Добавить запись</button>
+                <button type="button" id="theme-toggle" class="btn-outline" aria-label="Переключить тему">Тёмная тема</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main">
+        <!-- Верхняя панель: выбор периода и сводная статистика -->
+        <section class="stats-section" aria-label="Сводная статистика чтения">
+            <div class="section-bar">
+                <div class="period-switch" role="group" aria-label="Фильтр периода">
+                    <button type="button" class="period-btn" data-period="week">Неделя (7 дн.)</button>
+                    <button type="button" class="period-btn is-active" data-period="month">Месяц (30 дн.)</button>
+                    <button type="button" class="period-btn" data-period="all">Всё время</button>
+                </div>
+                <button type="button" id="test-invalid-pages-btn" class="btn-danger-outline">
+                    Тест 400: pages ≤ 0
+                </button>
+            </div>
+
+            <div class="kpi-grid">
+                <article class="kpi-card">
+                    <span class="kpi-label">Страниц за период</span>
+                    <strong id="stat-pages" class="kpi-value">0</strong>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Сессий чтения</span>
+                    <strong id="stat-sessions" class="kpi-value">0</strong>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Активных дней</span>
+                    <strong id="stat-days" class="kpi-value">0</strong>
+                </article>
+                <article class="kpi-card">
+                    <span class="kpi-label">Среднее за сессию</span>
+                    <strong id="stat-avg" class="kpi-value">0 стр.</strong>
+                </article>
+            </div>
+        </section>
+
+        <!-- Навигация по табам -->
+        <nav class="tabs" role="tablist" aria-label="Разделы приложения">
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-logs" data-tab="logs">
+                Журнал записей
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-calendar" data-tab="calendar">
+                Календарь чтения
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-books" data-tab="books">
+                Прогресс по книгам
+            </button>
+        </nav>
+
+        <!-- Вкладка 1: Журнал записей -->
+        <section id="panel-logs" class="card tab-panel" role="tabpanel">
+            <div class="panel-header">
+                <div class="panel-title-wrap">
+                    <h2>Журнал чтения</h2>
+                    <span id="logs-count" class="badge">0 шт.</span>
+                </div>
+                <div class="search-wrap">
+                    <label for="search-book-input" class="sr-only">Поиск по названию книги</label>
+                    <input
+                        type="search"
+                        id="search-book-input"
+                        placeholder="Поиск по книге..."
+                        autocomplete="off"
+                    >
+                </div>
+            </div>
+
+            <div id="logs-list" class="logs-list"></div>
+        </section>
+
+        <!-- Вкладка 2: Календарь чтения -->
+        <section id="panel-calendar" class="card tab-panel hidden" role="tabpanel">
+            <div class="panel-header">
+                <div class="calendar-controls">
+                    <button type="button" id="cal-prev-btn" class="btn-outline btn-icon" aria-label="Предыдущий месяц">←</button>
+                    <h2 id="cal-month-label" class="calendar-title">Месяц</h2>
+                    <button type="button" id="cal-next-btn" class="btn-outline btn-icon" aria-label="Следующий месяц">→</button>
+                </div>
+                <span id="cal-month-stats" class="badge">0 стр.</span>
+            </div>
+
+            <div class="calendar-weekdays" aria-hidden="true">
+                <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+            </div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+
+            <div id="calendar-day-details" class="day-details">
+                <p class="muted">Нажмите на любой день в календаре, чтобы посмотреть сессии чтения или добавить запись на эту дату.</p>
+            </div>
+        </section>
+
+        <!-- Вкладка 3: Прогресс по книгам -->
+        <section id="panel-books" class="card tab-panel hidden" role="tabpanel">
+            <div class="panel-header">
+                <div class="panel-title-wrap">
+                    <h2>Прогресс по книгам</h2>
+                    <span id="books-count" class="badge">0 книг</span>
+                </div>
+                <p class="muted small">Объём книги можно изменить в любой карточке (по умолчанию — 300 стр.)</p>
+            </div>
+
+            <div id="books-list" class="books-list"></div>
+        </section>
+    </main>
+
+    <!-- Модальное окно добавления / редактирования записи -->
+    <div id="log-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2 id="modal-title">Новая запись чтения</h2>
+                <button type="button" id="close-modal-btn" class="btn-close" aria-label="Закрыть окно">×</button>
+            </div>
+
+            <form id="log-form" class="form" novalidate>
+                <div class="field">
+                    <label for="field-book">Название книги *</label>
+                    <input
+                        type="text"
+                        id="field-book"
+                        list="books-datalist"
+                        placeholder="Например: Чистый код"
+                        autocomplete="off"
+                    >
+                    <datalist id="books-datalist"></datalist>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="field-pages">Прочитано страниц (> 0) *</label>
+                        <input
+                            type="text"
+                            id="field-pages"
+                            inputmode="numeric"
+                            placeholder="Например: 35"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="field-date">Дата чтения *</label>
+                        <input type="date" id="field-date">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="field-total-pages">Всего страниц в книге (для прогресс-бара, необязательно)</label>
+                    <input
+                        type="text"
+                        id="field-total-pages"
+                        inputmode="numeric"
+                        placeholder="Например: 464"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="field-notes">Заметки по прочитанному</label>
+                    <textarea
+                        id="field-notes"
+                        rows="3"
+                        placeholder="Ключевые идеи, цитаты или глава..."
+                    ></textarea>
+                </div>
+
+                <div id="modal-error" class="alert err hidden" role="alert"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-modal-btn" class="btn-outline">Отмена</button>
+                    <button type="submit" id="save-log-btn" class="btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Лабораторная работа №8 · Вариант 16 · Мамедов Наиль Закирович (гр. 932404)</p>
+        </div>
+    </footer>
+
+    <script src="/script.js"></script>
+</body>
+</html>
