@@ -170,3 +170,20 @@ CREATE INDEX IF NOT EXISTS idx_reading_logs_book ON reading_logs(book_title);
 4. **Производительность и безопасность:**
    * В SQLite созданы индексы `idx_reading_logs_date` и `idx_reading_logs_book` для быстрого выполнения выборок за период и группировки по книгам; агрегация страниц выполняется на уровне SQL (`SUM`, `COUNT`).
    * Все SQL-запросы параметризованы (`?`) для защиты от SQL-инъекций; на клиенте пользовательский ввод выводится исключительно через `textContent` для исключения XSS-уязвимостей.
+
+## Визуал:
+
+1. **Журнал записей**
+<img width="786" height="881" alt="image" src="https://github.com/user-attachments/assets/958bd362-4723-4fde-8293-f817d4830c80" />
+
+2. **Календарь чтения**
+<img width="742" height="686" alt="image" src="https://github.com/user-attachments/assets/6a03050f-4668-4156-82ce-4a516c09e5b7" />
+
+3. **Прогресс по книгам**
+<img width="786" height="675" alt="image" src="https://github.com/user-attachments/assets/83e13c83-bb98-459a-9eb8-969ca59756d7" />
+
+4. **+Добавить запись**
+<img width="746" height="748" alt="image" src="https://github.com/user-attachments/assets/b7af466d-f73d-423d-b664-29ebd01bcbd2" />
+
+5. **Темная тема**
+<img width="763" height="884" alt="image" src="https://github.com/user-attachments/assets/385a1164-4972-46fb-9e26-bc7f0782b5b0" />
